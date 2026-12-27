@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+.wrangler/
+
+# QA screenshot plates
+qa-plates/
+qa-plates-v2/
+
+# Local environment & OS files
+.env
+.env.*
+.DS_Store
+*.log

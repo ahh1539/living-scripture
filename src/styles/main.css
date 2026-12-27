@@ -1,0 +1,730 @@
+:root {
+  --gold-body: #f7deaa;
+  --gold-bevel-hi: rgba(255, 240, 202, 0.62);
+  --gold-bevel-lo: rgba(201, 152, 86, 0.62);
+  --gold-muted: rgba(232, 213, 172, 0.74);
+  --gold-focus: #ffe498;
+  --sky-deep: #060d25;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Source Sans 3', system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sky-deep);
+  color: var(--gold-body);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  position: relative;
+}
+
+#app.ls-walkthrough-active,
+#app.ls-walkthrough-active #webgl-canvas,
+#app.ls-walkthrough-active .ls-narrative,
+#app.ls-walkthrough-active .ls-corner-actions,
+#app.ls-walkthrough-active * {
+  cursor: none !important;
+}
+
+#webgl-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+#ui-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  user-select: none;
+}
+
+/* Gold-leaf serif bevel & dark atmospheric shadow (§7.1) */
+.ls-gold {
+  color: var(--gold-body);
+  text-shadow:
+    0 -1px 0 var(--gold-bevel-hi),
+    0 1px 0 var(--gold-bevel-lo),
+    0 2px 10px rgba(4, 9, 24, 0.85);
+}
+
+.ls-gold-soft {
+  color: rgba(247, 222, 170, 0.88);
+  text-shadow: 0 2px 8px rgba(4, 9, 24, 0.85);
+}
+
+/* Accessible focus outline across all keyboard controls */
+.ls-focusable:focus-visible {
+  outline: 2px solid var(--gold-focus);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Observatory Hub Layer (§6.2)
+   ─────────────────────────────────────────────────────────────────────────── */
+.ls-hub {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+
+.ls-hub.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.ls-hub-header {
+  position: absolute;
+  left: 50%;
+  top: 10vh;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(40px, 5vw, 84px);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.ls-hub-subtitle {
+  position: absolute;
+  left: 50%;
+  top: 17vh;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  width: min(88vw, 48rem);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(18px, 1.75vw, 26px);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: rgba(247, 222, 170, 0.86);
+  text-shadow: 0 2px 10px rgba(4, 9, 24, 0.85);
+}
+
+.ls-hub-chapters {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ls-hub-chapter-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  padding: 10px 16px;
+  cursor: pointer;
+  pointer-events: auto;
+  text-align: center;
+  color: rgba(255, 232, 185, 0.81);
+  transition: color 0.35s ease, opacity 0.35s ease, transform 0.35s ease;
+}
+
+.ls-hub-chapter-btn:hover,
+.ls-hub-chapter-btn:focus-visible,
+.ls-hub-chapter-btn.is-focused {
+  color: var(--gold-body);
+}
+
+/* Column positions matching 3D constellation centres (§6.1) */
+.ls-hub-chapter-btn[data-chapter="0"] {
+  left: 50%;
+  top: 66.5vh;
+}
+.ls-hub-chapter-btn[data-chapter="1"] {
+  left: 19.5%;
+  top: 66.5vh;
+}
+.ls-hub-chapter-btn[data-chapter="2"] {
+  left: 80.5%;
+  top: 66.5vh;
+}
+
+/* Invisible generous hit targets directly over the 3D constellations */
+.ls-hub-emblem-hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  padding: 0;
+}
+
+.ls-hub-emblem-hit[data-chapter="0"] {
+  left: 50%;
+  top: 44.3vh;
+  width: min(36vh, 28vw);
+  height: min(36vh, 28vw);
+}
+.ls-hub-emblem-hit[data-chapter="1"] {
+  left: 19.5%;
+  top: 48.5vh;
+  width: min(26vh, 22vw);
+  height: min(26vh, 22vw);
+}
+.ls-hub-emblem-hit[data-chapter="2"] {
+  left: 80.5%;
+  top: 48.5vh;
+  width: min(26vh, 22vw);
+  height: min(26vh, 22vw);
+}
+
+.ls-hub-roman {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(16px, 1.45vw, 22px);
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  text-shadow: 0 2px 8px rgba(4, 9, 24, 0.9);
+}
+
+.ls-hub-title {
+  display: block;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(15px, 1.55vw, 24px);
+  letter-spacing: 0.075em;
+  line-height: 1.18;
+  max-width: min(22ch, 26vw);
+  text-wrap: balance;
+  margin: 0 auto;
+  text-shadow: 0 2px 10px rgba(4, 9, 24, 0.9);
+}
+
+.ls-hub-chapter-btn.is-focused .ls-hub-roman,
+.ls-hub-chapter-btn.is-focused .ls-hub-title {
+  color: var(--gold-body);
+  text-shadow:
+    0 -1px 0 var(--gold-bevel-hi),
+    0 1px 0 var(--gold-bevel-lo),
+    0 2px 12px rgba(4, 9, 24, 0.92);
+}
+
+/* Shared central teaser area at 76–89% vh (§6.2) */
+.ls-hub-teaser {
+  position: absolute;
+  left: 50%;
+  top: 81.5vh;
+  transform: translate(-50%, -50%);
+  width: min(86vw, 44rem);
+  text-align: center;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.ls-hub-teaser-label {
+  margin: 0 0 3px;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(13px, 1.05vw, 15px);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(247, 222, 170, 0.92);
+  text-shadow: 0 2px 8px rgba(4, 9, 24, 0.92);
+}
+
+.ls-hub-teaser-ref {
+  margin: 0 0 8px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(13px, 1vw, 15px);
+  letter-spacing: 0.08em;
+  color: rgba(183, 212, 242, 0.85);
+  text-shadow: 0 2px 8px rgba(4, 9, 24, 0.92);
+}
+
+.ls-hub-teaser-body {
+  margin: 0 auto;
+  max-width: 52ch;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(18px, 1.55vw, 24px);
+  line-height: 1.32;
+  color: var(--gold-body);
+  text-wrap: balance;
+  text-shadow: 0 2px 10px rgba(4, 9, 24, 0.92);
+}
+
+/* Unboxed Enter / Coming Soon at 93% vh (§6.2) */
+.ls-hub-action-wrap {
+  position: absolute;
+  left: 50%;
+  top: 93vh;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.ls-hub-enter-btn {
+  background: transparent;
+  border: none;
+  padding: 8px 24px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(15px, 1.15vw, 17px);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-body);
+  text-shadow:
+    0 -1px 0 var(--gold-bevel-hi),
+    0 2px 12px rgba(4, 9, 24, 0.95);
+  position: relative;
+  transition: opacity 0.25s ease, letter-spacing 0.28s ease;
+}
+
+.ls-hub-enter-btn::after {
+  content: '';
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 4px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(247, 222, 170, 0.72), transparent);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.ls-hub-enter-btn:hover {
+  letter-spacing: 0.28em;
+}
+
+.ls-hub-coming-soon {
+  display: inline-block;
+  padding: 8px 20px;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(13px, 1.05vw, 15px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(183, 212, 242, 0.65);
+  text-shadow: 0 2px 8px rgba(4, 9, 24, 0.92);
+}
+
+/* Narrow viewports (aspect < 1.25 per §6.2) */
+@media (aspect-ratio < 5/4) {
+  .ls-hub-header {
+    top: 8vh;
+    font-size: clamp(34px, 8vw, 60px);
+  }
+  .ls-hub-subtitle {
+    top: 15.5vh;
+    font-size: clamp(15px, 3.6vw, 21px);
+  }
+  .ls-hub-chapter-btn[data-chapter="0"] {
+    left: 50%;
+    top: 52vh;
+  }
+  .ls-hub-chapter-btn[data-chapter="1"] {
+    left: 22%;
+    top: 66vh;
+  }
+  .ls-hub-chapter-btn[data-chapter="2"] {
+    left: 78%;
+    top: 66vh;
+  }
+  .ls-hub-title {
+    display: none;
+  }
+  .ls-hub-emblem-hit[data-chapter="0"] {
+    left: 50%;
+    top: 36vh;
+    width: 30vw;
+    height: 30vw;
+  }
+  .ls-hub-emblem-hit[data-chapter="1"] {
+    left: 22%;
+    top: 55vh;
+    width: 24vw;
+    height: 24vw;
+  }
+  .ls-hub-emblem-hit[data-chapter="2"] {
+    left: 78%;
+    top: 55vh;
+    width: 24vw;
+    height: 24vw;
+  }
+  .ls-hub-teaser {
+    top: 80vh;
+    width: 90vw;
+  }
+  .ls-hub-action-wrap {
+    top: 93vh;
+  }
+}
+
+/* Short viewports (< 620px height per §6.2): allow smooth vertical scroll & full zoom access */
+@media (max-height: 619px) {
+  .ls-hub {
+    overflow-y: auto;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px 28px;
+  }
+  .ls-hub-header,
+  .ls-hub-subtitle,
+  .ls-hub-chapters,
+  .ls-hub-chapter-btn,
+  .ls-hub-teaser,
+  .ls-hub-action-wrap {
+    position: static;
+    transform: none;
+  }
+  .ls-hub-chapters {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ls-hub-emblem-hit {
+    display: none;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Entry Dissolve Iris Overlay (§6.2)
+   ─────────────────────────────────────────────────────────────────────────── */
+.ls-iris-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 25;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 228, 152, 0.96) 0%,
+    rgba(201, 140, 54, 0.85) 26%,
+    rgba(22, 34, 68, 0.92) 66%,
+    rgba(6, 13, 37, 0.98) 100%
+  );
+  transition: opacity 0.05s linear;
+}
+
+.ls-iris-overlay.is-reduced-motion {
+  background: rgba(6, 13, 37, 1);
+  transition: opacity 0.8s ease;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Minimalist Chapter Narrative Layer (§7.1–7.3)
+   ─────────────────────────────────────────────────────────────────────────── */
+.ls-narrative {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ls-narrative.is-hidden {
+  display: none;
+}
+
+.ls-caption-slot {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  max-width: min(84vw, 42rem);
+  width: max-content;
+  padding: 4px 8px;
+  color: #fff1cc;
+  text-shadow: 0 1px 3px rgba(4, 9, 24, .92), 0 3px 12px rgba(4, 9, 24, .68);
+}
+
+/* Feather the wash just beyond the wrapped lines. */
+.ls-caption-slot::before {
+  content: '';
+  position: absolute;
+  inset: -8px -18px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse closest-side, rgba(10, 15, 46, .30), rgba(10, 15, 46, .17) 56%, transparent);
+}
+
+.ls-caption-title {
+  top: 18%;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(18px, 1.8vw, 24px);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.ls-caption-poetry {
+  top: 73%;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(23px, 2.1vw, 36px);
+  line-height: 1.27;
+  text-wrap: balance;
+  max-width: min(84%, 42rem);
+}
+
+.ls-caption-poetry.is-upper-zone {
+  top: 22%;
+}
+
+/* Quiet first-play control hint */
+.ls-controls-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5vh;
+  transform: translateX(-50%);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(13px, 1vw, 15px);
+  letter-spacing: 0.08em;
+  color: rgba(247, 222, 170, 0.72);
+  text-shadow: 0 2px 8px rgba(4, 9, 24, 0.9);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  text-align: center;
+  max-width: 90vw;
+}
+
+.ls-controls-hint.is-visible {
+  opacity: 1;
+}
+
+/* Unobtrusive contextual action prompt ("Stand firm", "Look back") */
+.ls-context-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: 11vh;
+  transform: translateX(-50%);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(247, 222, 170, 0.85);
+  text-shadow: 0 2px 10px rgba(4, 9, 24, 0.92);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.ls-context-prompt.is-visible {
+  opacity: 1;
+}
+
+/* Corner-only whisper-quiet icon controls */
+.ls-corner-controls {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 20;
+  pointer-events: auto;
+}
+
+.ls-icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--gold-body);
+  opacity: 0.32;
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+
+.ls-icon-btn:hover,
+.ls-icon-btn:focus-visible {
+  opacity: 0.88;
+}
+
+.ls-icon-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ───────────────────────────────────────────────────────────────────────────
+   Quiet Dark-Wash Pause Menu (§7.3)
+   ─────────────────────────────────────────────────────────────────────────── */
+.ls-pause {
+  position: absolute;
+  overflow-y: auto;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 24px;
+  background: rgba(6, 13, 37, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.28s ease;
+}
+
+.ls-pause.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ls-pause-inner {
+  margin-block: auto;
+  flex-shrink: 0;
+  width: min(90vw, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.ls-pause-heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(28px, 3vw, 40px);
+  letter-spacing: 0.08em;
+}
+
+.ls-pause-ref {
+  margin: -12px 0 4px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(183, 212, 242, 0.75);
+}
+
+.ls-pause-primary {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(247, 222, 170, 0.45);
+  padding: 8px 28px;
+  color: var(--gold-body);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.ls-pause-primary:hover {
+  border-color: var(--gold-focus);
+  color: var(--gold-focus);
+}
+
+.ls-pause-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ls-pause-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(247, 222, 170, 0.12);
+  padding: 9px 6px;
+  color: rgba(247, 222, 170, 0.88);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.ls-pause-row:hover {
+  color: var(--gold-focus);
+  border-bottom-color: rgba(247, 222, 170, 0.35);
+}
+
+.ls-pause-state {
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(183, 212, 242, 0.85);
+}
+
+.ls-pause-beats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  padding-top: 6px;
+}
+
+.ls-pause-link {
+  background: transparent;
+  border: none;
+  padding: 5px 6px;
+  color: rgba(247, 222, 170, 0.72);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.ls-pause-link:hover {
+  color: var(--gold-body);
+}
+
+.ls-pause-footer {
+  display: flex;
+  gap: 24px;
+  padding-top: 6px;
+}
